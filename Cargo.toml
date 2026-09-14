@@ -1,0 +1,39 @@
+[package]
+name = "sstv-encoder"
+version = "0.1.0"
+edition = "2021"
+authors = ["SSTV Contributors"]
+description = "High-performance SSTV (Slow Scan Television) encoder, image processor and audio modulator in Rust"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/apt-tx/sstv-encoder-rs"
+readme = "README.md"
+keywords = ["sstv", "hamradio", "amateur-radio", "audio", "dsp"]
+categories = ["multimedia::encoding", "science"]
+
+[lib]
+name = "sstv_encoder"
+crate-type = ["rlib", "cdylib"]
+
+[[bin]]
+name = "sstv-cli"
+path = "src/main.rs"
+
+[features]
+default = []
+wasm = ["wasm-bindgen"]
+
+[dependencies]
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "webp"] }
+hound = "3.5"
+clap = { version = "4.5", features = ["derive"] }
+thiserror = "1.0"
+wasm-bindgen = { version = "0.2", optional = true }
+
+[dev-dependencies]
+approx = "0.5"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
