@@ -276,4 +276,4 @@ git push origin v0.1.0
 
 ## 📄 Licencia
 
-Distribuido bajo la Licencia **GPLv3**. Consulte [LICENSE](file:///LICENSE) para más detalles.
+Este proyecto está bajo la licencia **GPL-3.0-or-later**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
