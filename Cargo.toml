@@ -2,13 +2,25 @@
 name = "sstv-encoder"
 version = "0.1.0"
 edition = "2021"
-authors = ["SSTV Contributors"]
+authors = ["Terry Joel Casani Valencia"]
 description = "High-performance SSTV (Slow Scan Television) encoder, image processor and audio modulator in Rust"
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/apt-tx/sstv-encoder-rs"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/tcasaniv/sstv-encoder-rs"
+homepage = "https://github.com/tcasaniv/sstv-encoder-rs"
+documentation = "https://docs.rs/sstv-encoder"
 readme = "README.md"
 keywords = ["sstv", "hamradio", "amateur-radio", "audio", "dsp"]
 categories = ["multimedia::encoding", "science"]
+exclude = [
+    "/.github",
+    "/dist",
+    "*.wav",
+    "*.png",
+    "*.jpg",
+    "*.jpeg",
+    "*.bin",
+    "*.raw"
+]
 
 [lib]
 name = "sstv_encoder"
