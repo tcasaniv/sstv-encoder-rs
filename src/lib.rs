@@ -1,4 +1,4 @@
-//! sstv_encoder - High-performance SSTV (Slow Scan Television) encoder in Rust
+﻿//! sstv_encoder - High-performance SSTV (Slow Scan Television) encoder in Rust
 //!
 //! Compatible with QSSTV and standard SSTV decoders. Supports:
 //! - Martin: Martin 1, Martin 2
@@ -215,7 +215,7 @@ pub unsafe extern "C" fn sstv_encode_rgb_buffer(
 #[no_mangle]
 pub unsafe extern "C" fn sstv_free_samples(ptr: *mut i16, len: usize) {
     if !ptr.is_null() && len > 0 {
-        let _ = Box::from_raw(std::slice::from_raw_parts_mut(ptr, len));
+        let _ = Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, len));
     }
 }
 

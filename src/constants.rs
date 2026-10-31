@@ -1,4 +1,4 @@
-//! DSP Constants for SSTV encoding
+﻿//! DSP Constants for SSTV encoding
 //!
 //! All values are derived from the QSSTV project source code to ensure
 //! 100% signal compatibility with existing SSTV decoders.
@@ -22,7 +22,7 @@ pub const FREQ_SYNC: f64 = 1200.0;
 pub const FREQ_BLACK: f64 = 1500.0;
 
 /// White level frequency in Hz
-/// Derived from qsstv/src/sstv/modes/modebase.cpp:503 - f=lowerFreq+((double)pixelArrayPtr[pixelCounter]*(2300-lowerFreq)/255.)
+/// Derived from qsstv/src/sstv/modes/modebase.cpp:503 - `f=lowerFreq+((double)pixelArrayPtr[pixelCounter]*(2300-lowerFreq)/255.)`
 pub const FREQ_WHITE: f64 = 2300.0;
 
 /// VIS code bit 1 (logic high) frequency in Hz
