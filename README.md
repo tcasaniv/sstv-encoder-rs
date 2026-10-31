@@ -1,71 +1,78 @@
 # sstv-encoder-rs 📻📺🦀
 
-Codificador **SSTV** (*Slow Scan Television*), preprocesador de imágenes y modulador de audio analógico FM de ultra alto rendimiento implementado en **Rust**.
+Read this in: [English](README.md) | [Español](README_es.md)
 
-Diseñado para generar transmisiones de televisión de barrido lento (SSTV) con **100% de compatibilidad** con el estándar QSSTV, MMSSTV, Robot, Martin, Scottie, PD y decodificadores satelitales/radioaficionados (ISS SSTV, HF/VHF).
+[![Crates.io](https://img.shields.io/crates/v/sstv-encoder.svg)](https://crates.io/crates/sstv-encoder)
+[![Docs.rs](https://docs.rs/sstv-encoder/badge.svg)](https://docs.rs/sstv-encoder)
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![CI](https://github.com/tcasaniv/sstv-encoder-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/tcasaniv/sstv-encoder-rs/actions/workflows/ci.yml)
 
----
+Ultra high-performance **SSTV** (*Slow Scan Television*) encoder, automated image preprocessor, and analog FM audio synthesizer implemented in **Rust**.
 
-## 🚀 Características Principales
-
-- ⚡ **Ultra Rápido y Eficiente**: Modulación FM por acumulador de fase continuo de punto flotante sin cortes de fase (*phase-continuous FM synthesis*). Codifica decenas de segundos de audio SSTV en milisegundos.
-- 🖼️ **Preprocesamiento Automático de Imagen**: Reescalado de alta calidad (**Lanczos3**) adaptado a la relación de aspecto y resolución exacta requerida por cada modo SSTV, con soporte de conversión de color (RGB, YUV/YCrCb y escala de grises).
-- 💾 **Doble Salida**: Genera tanto la **imagen SSTV preprocesada** (PNG/JPG/BMP) como el **audio WAV PCM de 16 bits** modulado.
-- 🎯 **Multi-Objetivo**:
-  - 🖥️ **CLI independiente nativo (`sstv-cli`)**: Herramienta de línea de comandos lista para usar.
-  - 📦 **Crate Rust nativo (`sstv_encoder`)**: Librería para importar directamente en otros proyectos Rust.
-  - 🌐 **WebAssembly (`wasm32-unknown-unknown`)**: Módulo compatible con navegadores y Node.js vía `wasm-bindgen`.
-  - 🔌 **Librería dinámica C-ABI (`cdylib` / `.dll` / `.so` / `.dylib`)**: Para integración FFI con Python, C, C++, C#, Go, etc.
+Designed to generate SSTV transmissions with **100% standard compliance** with popular decoders like QSSTV, MMSSTV, Robot, Martin, Scottie, PD, and satellite/amateur radio receiving stations (ISS SSTV, HF/VHF bands).
 
 ---
 
-## 📡 Modos SSTV Soportados
+## 🚀 Key Features
 
-| Modo | Alias | Código VIS | Resolución | Tiempo TX | Espacio de Color | Uso / Notas |
+- ⚡ **Ultra Fast & Efficient**: Continuous-phase floating-point FM synthesis using precomputed sine lookup tables for zero phase-click distortion. Encodes long transmissions in milliseconds.
+- 🖼️ **Automated Image Preprocessing**: High-quality **Lanczos3** resampling tailored to the exact aspect ratio and resolution demanded by each SSTV mode, with automatic color space conversion (RGB, YUV/YCrCb, and Grayscale).
+- 💾 **Dual Output**: Synthesizes both the **preprocessed SSTV image** (PNG/JPG/BMP) and the modulated **16-bit PCM WAV audio**.
+- 🎯 **Multi-Target Support**:
+  - 🖥️ **Standalone Native CLI (`sstv-cli`)**: Out-of-the-box command line tool.
+  - 📦 **Native Rust Crate (`sstv_encoder`)**: Pure Rust library ready to integrate into your crates.
+  - 🌐 **WebAssembly (`wasm32-unknown-unknown`)**: Browser and Node.js compatible module via `wasm-bindgen`.
+  - 🔌 **Dynamic C-ABI Library (`cdylib` / `.dll` / `.so` / `.dylib`)**: FFI interface for Python (`ctypes`/`cffi`), C, C++, C#, and Go.
+
+---
+
+## 📡 Supported SSTV Modes
+
+| Mode | Alias | VIS Code | Resolution | TX Duration | Color Space | Notes & Usage |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Martin 1** | `M1` | `0xAC` (172) | 320 × 256 | 114.30 s | RGB (GBR) | Modo europeo muy popular, excelente calidad |
-| **Martin 2** | `M2` | `0x28` (40) | 320 × 256 | 58.06 s | RGB (GBR) | Versión rápida de Martin 1 |
-| **Scottie 1** | `S1` | `0x3C` (60) | 320 × 256 | 109.63 s | RGB (GBSR) | Modo estándar muy utilizado en EE. UU. |
-| **Scottie 2** | `S2` | `0xB8` (184) | 320 × 256 | 71.09 s | RGB (GBSR) | Versión más rápida de Scottie 1 |
-| **Scottie DX** | `SDX` | `0xCC` (204) | 320 × 256 | 268.89 s | RGB (GBSR) | Máxima fidelidad y resistencia a ruido en HF |
-| **Robot 36** | `R36` | `0x88` (136) | 320 × 240 | 36.00 s | YUV (Interleaved) | Modo estándar de la Estación Espacial Internacional (ISS) |
-| **Robot 72** | `R72` | `0x0C` (12) | 320 × 240 | 72.00 s | YUV | Color completo con luminancia y crominancia |
-| **PD 120** | `PD120` | `0x5F` (95) | 640 × 496 | 126.11 s | YUV (Interleaved) | Alta resolución, utilizado frecuentemente en la ISS |
-| **PD 180** | `PD180` | `0x60` (96) | 640 × 496 | 187.06 s | YUV (Interleaved) | Mayor tiempo de línea para mejor relación S/N |
-| **PD 290** | `PD290` | `0xDE` (222) | 800 × 616 | 288.70 s | YUV (Interleaved) | Muy alta resolución |
-| **B/W 8** | `BW8` | `0x82` (130) | 160 × 120 | 8.03 s | Grayscale | Blanco y negro ultrarrápido |
-| **B/W 12** | `BW12` | `0x86` (134) | 160 × 120 | 12.00 s | Grayscale | Blanco y negro rápido |
+| **Martin 1** | `M1` | `0xAC` (172) | 320 × 256 | 114.30 s | RGB (GBR) | Popular European standard, high fidelity |
+| **Martin 2** | `M2` | `0x28` (40) | 320 × 256 | 58.06 s | RGB (GBR) | High-speed version of Martin 1 |
+| **Scottie 1** | `S1` | `0x3C` (60) | 320 × 256 | 109.63 s | RGB (GBSR) | Widely used standard in the Americas |
+| **Scottie 2** | `S2` | `0xB8` (184) | 320 × 256 | 71.09 s | RGB (GBSR) | Fast variant of Scottie 1 |
+| **Scottie DX** | `SDX` | `0xCC` (204) | 320 × 256 | 268.89 s | RGB (GBSR) | Maximum noise immunity for weak HF signals |
+| **Robot 36** | `R36` | `0x88` (136) | 320 × 240 | 36.00 s | YUV (Interleaved) | Standard mode used by the International Space Station (ISS) |
+| **Robot 72** | `R72` | `0x0C` (12) | 320 × 240 | 72.00 s | YUV | Full color with luminance and chrominance |
+| **PD 120** | `PD120` | `0x5F` (95) | 640 × 496 | 126.11 s | YUV (Interleaved) | High resolution, frequently transmitted from ISS |
+| **PD 180** | `PD180` | `0x60` (96) | 640 × 496 | 187.06 s | YUV (Interleaved) | Extended line scan time for higher SNR |
+| **PD 290** | `PD290` | `0xDE` (222) | 800 × 616 | 288.70 s | YUV (Interleaved) | Very high resolution mode |
+| **B/W 8** | `BW8` | `0x82` (130) | 160 × 120 | 8.03 s | Grayscale | Ultra-fast black & white |
+| **B/W 12** | `BW12` | `0x86` (134) | 160 × 120 | 12.00 s | Grayscale | Fast black & white |
 
 ---
 
-## ⚙️ Especificaciones DSP
+## ⚙️ DSP Specifications
 
-- **Frecuencias estándar:**
-  - Pulso de sincronismo: **1200 Hz**
-  - Nivel negro (*black level / blanking*): **1500 Hz**
-  - Nivel blanco (*white level*): **2300 Hz**
-  - Rango de brillo de píxeles: $f = 1500 + \left(\frac{\text{pixel}}{255} \times 800\right)\text{ Hz}$
-  - Bit 1 VIS: **1100 Hz**
-  - Bit 0 VIS: **1300 Hz**
-  - Tono de cabecera VIS: **1900 Hz**
-- **Formato de audio de salida:** WAV mono PCM sin pérdidas de 16 bits (`i16`), tasa configurable (predeterminada: 48000 Hz, compatible con 44100 Hz, 11025 Hz, etc.).
+- **Standard frequencies:**
+  - Sync pulse: **1200 Hz**
+  - Black level / blanking: **1500 Hz**
+  - White level: **2300 Hz**
+  - Pixel luminance mapping: $f = 1500 + \left(\frac{\text{pixel}}{255} \times 800\right)\text{ Hz}$
+  - VIS Bit 1: **1100 Hz**
+  - VIS Bit 0: **1300 Hz**
+  - VIS Leader tone: **1900 Hz**
+- **Output audio format:** Lossless mono 16-bit signed PCM WAV (`i16`), configurable sample rate (default: 48000 Hz, compatible with 44100 Hz, 11025 Hz, etc.).
 
 ---
 
-## 🛠️ Instalación y Compilación
+## 🛠️ Installation & Building
 
-### Requisitos previos
-- [Rust & Cargo](https://rustup.rs/) (1.70 o superior)
+### Prerequisites
+- [Rust & Cargo](https://rustup.rs/) (version 1.70 or later)
 
-### 1. Compilar Ejecutable CLI y Librería Dinámica C
+### 1. Build CLI and Dynamic C Library
 ```bash
 cargo build --release
 ```
-Los artefactos generados en `target/release/`:
-- **CLI:** `sstv-cli` (o `sstv-cli.exe` en Windows)
-- **Librería Dinámica C:** `sstv_encoder.dll` (Windows), `libsstv_encoder.so` (Linux) o `libsstv_encoder.dylib` (macOS)
+Artifacts located in `target/release/`:
+- **CLI:** `sstv-cli` (or `sstv-cli.exe` on Windows)
+- **Shared C Library:** `sstv_encoder.dll` (Windows), `libsstv_encoder.so` (Linux), or `libsstv_encoder.dylib` (macOS)
 
-### 2. Compilar para WebAssembly (WASM)
+### 2. Build for WebAssembly (WASM)
 ```bash
 rustup target add wasm32-unknown-unknown
 cargo build --lib --target wasm32-unknown-unknown --features wasm --release
@@ -73,77 +80,77 @@ cargo build --lib --target wasm32-unknown-unknown --features wasm --release
 
 ---
 
-## 🖥️ Uso desde la Línea de Comandos (CLI)
+## 🖥️ Command-Line Interface (CLI)
 
-### Listar todos los modos soportados
+### List all supported SSTV modes
 ```bash
 sstv-cli --list-modes
 ```
 
-### Codificar imagen a WAV (Modo por defecto: Martin 1)
+### Encode image to WAV (Default mode: Martin 1)
 ```bash
 sstv-cli input.jpg -o sstv_audio.wav
 ```
 
-### Codificar en modo Robot 36 guardando la imagen preprocesada y el audio
+### Encode in Robot 36 mode, saving both preprocessed image and audio
 ```bash
-sstv-cli foto.png -m robot36 --output-image sstv_scaled.png -o sstv_robot36.wav
+sstv-cli photo.png -m robot36 --output-image sstv_scaled.png -o sstv_robot36.wav
 ```
 
-### Codificar en modo PD 120 (usado en la ISS) con tasa de muestreo de 44100 Hz
+### Encode in PD 120 mode (ISS standard) with 44.1 kHz sample rate
 ```bash
-sstv-cli paisaje.jpg -m pd120 --output-image pd120_scaled.png -o pd120.wav -s 44100
+sstv-cli landscape.jpg -m pd120 --output-image pd120_scaled.png -o pd120.wav -s 44100
 ```
 
-### Ver ayuda de comandos
+### Show help
 ```bash
 sstv-cli --help
 ```
 
 ---
 
-## 🦀 Uso como Librería Nativa en Rust
+## 🦀 Using as a Rust Crate
 
-Agrega la dependencia a tu `Cargo.toml`:
+Add to your `Cargo.toml`:
 ```toml
 [dependencies]
-sstv-encoder = { path = "../sstv-encoder-rs" }
+sstv-encoder = "0.1"
 ```
 
-### Ejemplo 1: Pipeline completo (cargar archivo, preprocesar, guardar imagen y WAV)
+### Example 1: Full pipeline (load file, preprocess, save image & WAV)
 ```rust
 use sstv_encoder::{process_sstv_pipeline, Mode};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (preproc_image, samples) = process_sstv_pipeline(
-        "entrada.jpg",
-        Some("preprocesada_sstv.png"),
-        Some("audio_sstv.wav"),
+        "input.jpg",
+        Some("preprocessed_sstv.png"),
+        Some("sstv_audio.wav"),
         Mode::Martin1,
         48000,
     )?;
 
-    println!("Imagen preprocesada: {}x{}", preproc_image.width(), preproc_image.height());
-    println!("Muestras de audio generadas: {}", samples.len());
+    println!("Preprocessed resolution: {}x{}", preproc_image.width(), preproc_image.height());
+    println!("Synthesized audio samples: {}", samples.len());
     Ok(())
 }
 ```
 
-### Ejemplo 2: Preprocesar y codificar en memoria
+### Example 2: In-memory preprocessing and encoding
 ```rust
 use sstv_encoder::{encode_sstv, preprocess_image, save_wav, Mode};
 use image::ImageReader;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let img = ImageReader::open("foto.png")?.decode()?;
+    let img = ImageReader::open("photo.png")?.decode()?;
     
-    // 1. Preprocesar la imagen al tamaño y espacio de color del modo
+    // 1. Resample to target mode geometry and color profile
     let preprocessed = preprocess_image(&img, Mode::Robot36);
     
-    // 2. Codificar a muestras PCM i16
+    // 2. Synthesize continuous-phase PCM samples
     let samples = encode_sstv(&preprocessed, Mode::Robot36, 48000)?;
     
-    // 3. Guardar archivo WAV
+    // 3. Write 16-bit PCM WAV
     save_wav("robot36.wav", &samples, 48000)?;
     Ok(())
 }
@@ -151,13 +158,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ---
 
-## 🔌 Integración FFI en C / C++ / Python (cdylib)
+## 🔌 C / C++ / Python Integration (FFI)
 
-La librería exporta funciones C-ABI estándar con `#[no_mangle]`:
-
-### Funciones C-ABI exportadas:
+Exported C-ABI functions:
 ```c
-// Procesa archivos de entrada/salida directamente
 int sstv_process_files(
     const char* input_path,
     const char* out_image_path,
@@ -166,17 +170,14 @@ int sstv_process_files(
     uint32_t sample_rate
 );
 
-// Obtiene la resolución requerida por el modo
 int sstv_get_mode_resolution(
     const char* mode_str,
     uint32_t* out_width,
     uint32_t* out_height
 );
 
-// Obtiene el tiempo estimado de transmisión en segundos
 double sstv_get_mode_transmission_time(const char* mode_str);
 
-// Codifica un búfer de memoria RGB en muestras i16
 int sstv_encode_rgb_buffer(
     uint32_t width,
     uint32_t height,
@@ -187,18 +188,15 @@ int sstv_encode_rgb_buffer(
     size_t* out_samples_len
 );
 
-// Libera la memoria de muestras
 void sstv_free_samples(int16_t* ptr, size_t len);
 ```
 
-### Ejemplo en Python usando `ctypes`:
+Python call with `ctypes`:
 ```python
 import ctypes
 
-# Cargar la DLL compilada
-lib = ctypes.CDLL("./target/release/sstv_encoder.dll") # O .so en Linux
+lib = ctypes.CDLL("./target/release/libsstv_encoder.so") # or sstv_encoder.dll on Windows
 
-# Definir prototipo
 lib.sstv_process_files.argtypes = [
     ctypes.c_char_p,
     ctypes.c_char_p,
@@ -208,7 +206,6 @@ lib.sstv_process_files.argtypes = [
 ]
 lib.sstv_process_files.restype = ctypes.c_int
 
-# Ejecutar pipeline
 ret = lib.sstv_process_files(
     b"input.jpg",
     b"preprocessed.png",
@@ -217,63 +214,57 @@ ret = lib.sstv_process_files(
     48000
 )
 assert ret == 0, f"Error: {ret}"
-print("¡Codificación SSTV completada desde Python!")
+print("SSTV encoding completed from Python!")
 ```
 
 ---
 
-## 🌐 Uso en WebAssembly (WASM)
+## 🌐 WebAssembly Usage (JavaScript / TypeScript)
 
-Cuando se compila con `--features wasm`:
+When compiled with `--features wasm`:
 
 ```javascript
 import init, { process_sstv_wasm, get_available_modes_wasm } from './sstv_encoder.js';
 
 await init();
 
-// Ver modos disponibles
+// Query available modes
 console.log(get_available_modes_wasm());
 
-// Cargar imagen en Uint8Array
+// Load image into Uint8Array
 const response = await fetch('image.jpg');
 const bytes = new Uint8Array(await response.arrayBuffer());
 
-// Procesar en WebAssembly
+// Synthesize in WebAssembly
 const result = process_sstv_wasm(bytes, "robot36", 48000);
 
-console.log(`Resolución: ${result.width}x${result.height}`);
-console.log(`Muestras de audio: ${result.samples_len}`);
+console.log(`Resolution: ${result.width}x${result.height}`);
+console.log(`Audio sample count: ${result.samples_len}`);
 
-// Obtener la imagen PNG preprocesada
+// Access preprocessed PNG bytes
 const pngBytes = result.image_png;
 
-// Obtener muestras PCM Int16Array para Web Audio API
+// Access Int16Array PCM samples for Web Audio API
 const audioSamples = result.audio_samples;
 ```
 
 ---
 
-## 🧪 Pruebas Automatizadas
+## 🧪 Running Tests
 
-Para ejecutar todas las pruebas unitarias y de integración:
 ```bash
 cargo test
 ```
 
 ---
 
-## 🏷️ Versionado y Releases
+## 👤 Author
 
-El proyecto utiliza [SemVer](https://semver.org/) y etiquetas de Git (`v*`).
-Los flujos de trabajo de GitHub Actions compilan automáticamente los binarios para Linux (`x86_64`), Windows (`x86_64`) y macOS (`x86_64`) junto con las librerías dinámicas correspondientes en cada release.
-
-```bash
-git tag -a v0.1.0 -m "Release v0.1.0: Initial release of sstv-encoder-rs"
-git push origin v0.1.0
-```
+**Terry Joel Casani Valencia**
+- GitHub: [@tcasaniv](https://github.com/tcasaniv)
 
 ---
 
-## 📄 Licencia
+## 📄 License
 
-Este proyecto está bajo la licencia **GPL-3.0-or-later**. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+This project is licensed under the **GNU General Public License v3.0 or later** ([GPL-3.0-or-later](LICENSE)).
